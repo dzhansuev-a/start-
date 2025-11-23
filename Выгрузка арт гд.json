@@ -1,0 +1,540 @@
+{
+  "name": "Выгрузка арт гд",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "2cfa4e17-a0b2-40e0-977c-2793cb70f180",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1856,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "confluenceBaseUrl",
+              "value": "https://confluence.itcomp.space",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "parentPageID",
+              "value": "59230673",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "googleSheetId",
+              "value": "1C4Q8f91mYe9dhHzOiFVv8eapYfF3OWRRLyFtcYoozRw",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "be884ca9-8298-4670-be97-a5340b13d18d",
+      "name": "Workflow Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1248,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "body",
+              "value": "={{ $json.body.view.value }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b5ed47d5-8f95-4d48-aa6b-960a3ac88a28",
+      "name": "Extract Page Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1168,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "nextCursor",
+              "value": "={{ $json._links.next.split('start=')[1].split('&')[0] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "efef1f68-4a18-4e10-930e-5a65c3ebe9ca",
+      "name": "Prepare Next Request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        832,
+        -464
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1O0fFhEVdegSSWc1Q7PXo0_WvdU5ogq-kdFgT2-8SIt4",
+          "mode": "list",
+          "cachedResultName": "Test 2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1O0fFhEVdegSSWc1Q7PXo0_WvdU5ogq-kdFgT2-8SIt4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Лист1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1O0fFhEVdegSSWc1Q7PXo0_WvdU5ogq-kdFgT2-8SIt4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "output": "={{ $json.output }}"
+          },
+          "matchingColumns": [
+            "Body"
+          ],
+          "schema": [
+            {
+              "id": "output",
+              "displayName": "output",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "14553fd9-99f3-432e-a904-e734466ce812",
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1920,
+        112
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zX6QHwPWiYubTVl4",
+          "name": "Google Sheets account 5"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1456,
+        128
+      ],
+      "id": "e91f8c3e-067f-482d-b3d5-e69afe985a3f",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "content": "1C4Q8f91mYe9dhHzOiFVv8eapYfF3OWRRLyFtcYoozRw"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        432,
+        -528
+      ],
+      "typeVersion": 1,
+      "id": "54e0c319-a087-4767-88f0-60756e963e14",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "url": "=https://confluence.itcomp.space/rest/api/content/{{ $json.parentPageID }}/child/page\n\n\n\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -848,
+        128
+      ],
+      "id": "4481a8b7-cfc7-4934-8207-d67ae61e2ecf",
+      "name": "HTTP Request9",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "CQ0HaKdg03MbMhDO",
+          "name": "Confluence - AI Task Builder"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "html": "={{ $json.body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1,
+      "position": [
+        1424,
+        112
+      ],
+      "id": "9e5796f8-2301-46db-87b1-46832033b8b9",
+      "name": "Markdown1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.data }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=нормализуй полученный текст, удали лишние символы, оставь только markdown",
+          "maxIterations": 10,
+          "batching": {
+            "batchSize": 10
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        1584,
+        112
+      ],
+      "id": "ae7bf108-582c-42e4-aae6-6338e69ccd3a",
+      "name": "Маркдаун1",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "maxTries": 4
+    },
+    {
+      "parameters": {
+        "model": "moonshotai/kimi-k2",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1584,
+        304
+      ],
+      "id": "7dac1f15-2b5e-458c-9cbc-096047051c0e",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "6mdbCllHtMpzZt2R",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Входные данные — массив с одним объектом, содержащим results\nconst input = $input.all(); // если в n8n\n// const input = [/* твой JSON */]; // если локально\n\nconst allIds = input.flatMap(item =>\n  (item.json?.results || []).map(page => page.id)\n);\n\n// Возврат в формате n8n: массив объектов { json: { pageId: \"...\" } }\nreturn allIds.map(id => ({\n  json: {\n    pageId: id\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -544,
+        112
+      ],
+      "id": "b0e737a4-30eb-4a9f-8c3d-bfc73c3d6909",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "url": "=https://confluence.itcomp.space/rest/api/content/{{ $json.pageId }}/child/page\n\n\n\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -32,
+        128
+      ],
+      "id": "592a8e91-28e5-4592-9793-bcea0a845990",
+      "name": "HTTP Request10",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "CQ0HaKdg03MbMhDO",
+          "name": "Confluence - AI Task Builder"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -256,
+        112
+      ],
+      "id": "a38533f8-6861-499f-b209-7acca7a5022f",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f654ee13-f843-4984-b06e-39e6d60be25b",
+              "leftValue": "={{ $json.results }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        288
+      ],
+      "id": "4dab0b31-bc37-4c77-aa1b-8cacffc2b35e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "url": "=https://confluence.itcomp.space/rest/api/content/{{ $('Loop Over Items1').item.json.pageId }}?expand=body.view",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        928,
+        128
+      ],
+      "id": "7c36c7a0-e3d5-410a-996e-86bd00e82c03",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "CQ0HaKdg03MbMhDO",
+          "name": "Confluence - AI Task Builder"
+        }
+      },
+      "onError": "continueErrorOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        []
+      ]
+    },
+    "Workflow Configuration": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Page Data": {
+      "main": [
+        [
+          {
+            "node": "Markdown1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Next Request": {
+      "main": [
+        []
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request9": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Markdown1": {
+      "main": [
+        [
+          {
+            "node": "Маркдаун1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Маркдаун1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Маркдаун1": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to Google Sheets": {
+      "main": [
+        []
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "HTTP Request10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request10": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Extract Page Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "258b5920-0e53-4855-8cbf-97b8ea501892",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "522fc8f2f1809d648307a04ce3100017ef035d4318bb6b622ec2e0c57ad20681"
+  },
+  "id": "Pws4Tg06T1G6PhxW",
+  "tags": []
+}
